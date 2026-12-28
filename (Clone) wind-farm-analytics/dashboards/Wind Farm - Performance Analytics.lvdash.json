@@ -1,0 +1,403 @@
+{
+  "datasets": [
+    {
+      "name": "ae5ede60",
+      "displayName": "dim_status",
+      "config": {
+        "version": "1.1",
+        "source": "wind_farm_catalog.gold.dim_status",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "8b949006",
+      "displayName": "dim_turbine",
+      "config": {
+        "version": "1.1",
+        "source": "wind_farm_catalog.gold.dim_turbine",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "c33d4459",
+      "displayName": "fact_wind_power",
+      "config": {
+        "version": "1.1",
+        "source": "wind_farm_catalog.gold.fact_wind_power",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    }
+  ],
+  "relationshipGraphs": [
+    {
+      "sources": [
+        {
+          "name": "dim_status",
+          "datasetName": "ae5ede60"
+        },
+        {
+          "name": "dim_turbine",
+          "datasetName": "8b949006"
+        },
+        {
+          "name": "fact_wind_power",
+          "datasetName": "c33d4459"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "fact_wind_power_dim_turbine",
+          "from": "fact_wind_power",
+          "to": "dim_turbine",
+          "on": "`fact_wind_power`.`turbine_id` = `dim_turbine`.`turbine_id`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        },
+        {
+          "name": "fact_wind_power_dim_status",
+          "from": "fact_wind_power",
+          "to": "dim_status",
+          "on": "`fact_wind_power`.`status_id` = `dim_status`.`status_id`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "86917ac5",
+      "displayName": "Untitled page",
+      "layout": [
+        {
+          "widget": {
+            "name": "daily-electricity-production-kwh",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "daily(fact_wind_power__date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `fact_wind_power`.`date`)"
+                    },
+                    {
+                      "name": "sum(fact_wind_power__energy_produced)",
+                      "expression": "SUM(`fact_wind_power`.`energy_produced`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size: 18px;\">Daily Electricity Production (kWh)</span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 2
+                  }
+                ]
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(fact_wind_power__date)",
+                  "axis": {
+                    "title": "Date"
+                  },
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(fact_wind_power__energy_produced)",
+                  "axis": {
+                    "title": "Produced Electricity (kwh)"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "variables": []
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "energy-production-turbine-kwh",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "sum(fact_wind_power__energy_produced)",
+                      "expression": "SUM(`fact_wind_power`.`energy_produced`)"
+                    },
+                    {
+                      "name": "dim_turbine__turbine_name",
+                      "expression": "`dim_turbine`.`turbine_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size: 18px;\">Energy Production by Turbine (kwh)</span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 3
+                  }
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(fact_wind_power__energy_produced)",
+                  "axis": {
+                    "title": "Produced Electricity (kwh)"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "dim_turbine__turbine_name",
+                  "axis": {
+                    "title": "Turbine"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 12,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "total-energy-produced-kwh",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "sum(fact_wind_power__energy_produced)",
+                      "expression": "SUM(`fact_wind_power`.`energy_produced`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size: 18px;\">Total Energy Produced (kwh)</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(fact_wind_power__energy_produced)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "bad734e8",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "avg(fact_wind_power__wind_speed)",
+                      "expression": "AVG(`fact_wind_power`.`wind_speed`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:18px\">Average Wind Speed (m/s)</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(fact_wind_power__wind_speed)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "select-period",
+            "queries": [
+              {
+                "name": "dashboards/01f202441e041f909101b700cc660d65/datasets/01f20244ee8617d89b5bc8c84ff77ec0_date",
+                "query": {
+                  "datasetName": "c33d4459",
+                  "fields": [
+                    {
+                      "name": "date",
+                      "expression": "`date`"
+                    },
+                    {
+                      "name": "date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size: 18px;\">Select Period</span>",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "date",
+                    "queryName": "dashboards/01f202441e041f909101b700cc660d65/datasets/01f20244ee8617d89b5bc8c84ff77ec0_date"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
